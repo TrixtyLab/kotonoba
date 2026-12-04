@@ -13,10 +13,11 @@ import {
   Calendar,
   Clock,
 } from "lucide-react";
-import { normalizeMediaUrl } from "@/lib/utils/media";
+import { resolveMediaUrl } from "@/lib/utils/media";
 
 /** Props for {@link HeaderBannerSection}. */
 export interface HeaderBannerSectionProps {
+  siteDomain?: string | null;
   defaultImage: string;
   onChangeDefaultImage: (v: string) => void;
   defaultLink: string;
@@ -48,6 +49,7 @@ export interface HeaderBannerSectionProps {
  * Configuration cards for the permanent default header banner and temporary scheduled campaign banner.
  */
 function DefaultBannerSection({
+  siteDomain,
   defaultImage,
   onChangeDefaultImage,
   defaultLink,
@@ -60,6 +62,7 @@ function DefaultBannerSection({
   t,
 }: Pick<
   HeaderBannerSectionProps,
+  | "siteDomain"
   | "defaultImage"
   | "onChangeDefaultImage"
   | "defaultLink"
@@ -84,7 +87,7 @@ function DefaultBannerSection({
         <div className="space-y-3">
           <div className="relative w-full h-[180px] sm:h-[220px] md:h-[302px] rounded-xl overflow-hidden border border-border/60 bg-surface-hover/20 shadow-xs">
             <img
-              src={normalizeMediaUrl(defaultImage)}
+              src={resolveMediaUrl(defaultImage, siteDomain)}
               alt={defaultAlt || "Default Header Banner Preview"}
               className="w-full h-full object-cover"
             />
@@ -184,6 +187,7 @@ function resolveCampaignBadgeMeta(
 
 export function HeaderBannerSection(props: HeaderBannerSectionProps) {
   const {
+    siteDomain,
     defaultImage,
     onChangeDefaultImage,
     defaultLink,
@@ -216,6 +220,7 @@ export function HeaderBannerSection(props: HeaderBannerSectionProps) {
   return (
     <>
       <DefaultBannerSection
+        siteDomain={siteDomain}
         defaultImage={defaultImage}
         onChangeDefaultImage={onChangeDefaultImage}
         defaultLink={defaultLink}
@@ -273,7 +278,7 @@ export function HeaderBannerSection(props: HeaderBannerSectionProps) {
               <div className="space-y-3">
                 <div className="relative w-full h-[180px] sm:h-[220px] md:h-[302px] rounded-xl overflow-hidden border border-border/60 bg-surface-hover/20 shadow-xs">
                   <img
-                    src={normalizeMediaUrl(scheduledImage)}
+                    src={resolveMediaUrl(scheduledImage, siteDomain)}
                     alt={scheduledAlt || "Scheduled Campaign Banner Preview"}
                     className="w-full h-full object-cover"
                   />

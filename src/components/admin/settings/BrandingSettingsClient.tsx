@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { Select } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Input";
 import { BRAND_FONTS, resolveBrandFont } from "@/lib/config/brand";
+import { resolveMediaUrl } from "@/lib/utils/media";
 import { useToast } from "@/components/ui/Toast";
 import { MediaPickerModal } from "@/components/admin/MediaPickerModal";
 import { SettingsForm } from "@/components/admin/settings/SettingsForm";
@@ -104,10 +105,11 @@ export function BrandingSettingsClient({ site }: BrandingSettingsClientProps) {
       });
       const data = await res.json();
       if (data.success && data.url) {
+        const resolvedUrl = resolveMediaUrl(data.url as string, site.domain);
         if (target === "logo") {
-          setLogoUrl(data.url);
+          setLogoUrl(resolvedUrl);
         } else {
-          setFaviconUrl(data.url);
+          setFaviconUrl(resolvedUrl);
         }
         toast.success(t("saveSuccess"));
       } else {
@@ -259,7 +261,11 @@ export function BrandingSettingsClient({ site }: BrandingSettingsClientProps) {
 
           {logoUrl ? (
             <div className="w-20 h-20 rounded-full border border-border bg-surface overflow-hidden flex items-center justify-center p-1">
-              <img src={logoUrl} alt="Logo" className="w-full h-full object-cover rounded-full" />
+              <img
+                src={resolveMediaUrl(logoUrl, site.domain)}
+                alt="Logo"
+                className="w-full h-full object-cover rounded-full"
+              />
             </div>
           ) : (
             <div className="w-20 h-20 rounded-full border border-dashed border-border bg-surface-hover/30 flex items-center justify-center text-[11px] text-text-muted text-center">
@@ -316,7 +322,7 @@ export function BrandingSettingsClient({ site }: BrandingSettingsClientProps) {
 
           <div className="p-2 bg-surface rounded-lg border border-border inline-block">
             <img
-              src={faviconUrl || "/icon.svg"}
+              src={faviconUrl ? resolveMediaUrl(faviconUrl, site.domain) : "/icon.svg"}
               alt="Favicon"
               className="w-8 h-8 object-contain"
             />
@@ -359,6 +365,7 @@ export function BrandingSettingsClient({ site }: BrandingSettingsClientProps) {
         isOpen={mediaPickerOpen}
         onClose={() => setMediaPickerOpen(false)}
         onSelect={handleMediaSelect}
+        siteDomain={site.domain}
         title={mediaTarget === "logo" ? t("logo") : t("favicon")}
       />
     </SettingsForm>

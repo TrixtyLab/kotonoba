@@ -14,5 +14,11 @@ export default async function BannersSettingsPage() {
 
   const banners = await getSiteBanners(site.id);
 
-  return <BannersSettingsClient siteId={site.id} initialBanners={banners} />;
+  return (
+    <BannersSettingsClient
+      siteId={site.id}
+      siteDomain={site.domain}
+      initialBanners={banners}
+    />
+  );
 }

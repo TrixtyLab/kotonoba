@@ -14,10 +14,11 @@ import {
   ExternalLink,
 } from "lucide-react";
 import type { SidebarBannerItem } from "@/lib/banners";
-import { normalizeMediaUrl } from "@/lib/utils/media";
+import { resolveMediaUrl } from "@/lib/utils/media";
 
 /** Props for {@link SidebarBannersSection}. */
 export interface SidebarBannersSectionProps {
+  siteDomain?: string | null;
   banners: SidebarBannerItem[];
   onAdd: () => void;
   onRemove: (index: number) => void;
@@ -30,6 +31,7 @@ export interface SidebarBannersSectionProps {
  * Repeatable sidebar mini-banner management list with ordering and media selection triggers.
  */
 export function SidebarBannersSection({
+  siteDomain,
   banners,
   onAdd,
   onRemove,
@@ -117,7 +119,7 @@ export function SidebarBannersSection({
                   {banner.imageUrl ? (
                     <div className="w-full aspect-16/9 rounded-lg overflow-hidden border border-border/60 bg-surface-hover/20">
                       <img
-                        src={normalizeMediaUrl(banner.imageUrl)}
+                        src={resolveMediaUrl(banner.imageUrl, siteDomain)}
                         alt={banner.alt || "Sidebar Banner Preview"}
                         className="w-full h-full object-cover"
                       />

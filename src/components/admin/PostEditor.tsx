@@ -35,12 +35,16 @@ import { useEditorMediaAndEmbeds } from "@/hooks/useEditorMediaAndEmbeds";
 import { usePostAiActions } from "@/hooks/usePostAiActions";
 import { usePostSave } from "@/hooks/usePostSave";
 import { POST_STATUS, type PostStatus } from "@/lib/config/constants";
+import { buildSiteBaseUrl } from "@/lib/utils/site-url";
+import { resolveHtmlMediaUrls, resolveMediaUrl } from "@/lib/utils/media";
 import { generateSlug } from "@/lib/utils/slug";
 
 /** Configuration properties for the rich-text article editor. */
 export interface PostEditorProps {
   /** Unique database identifier of the target blog site. */
   siteId: string;
+  /** Domain configured for the target blog site. */
+  siteDomain?: string | null;
   /** Operating mode: regular blog post or standalone custom static page. */
   mode?: "post" | "page";
   /** Optional array of supported locale codes configured for the active blog site. */
@@ -62,6 +66,7 @@ export interface PostEditorProps {
  */
 export function PostEditor({
   siteId,
+  siteDomain,
   mode = "post",
   supportedLocales,
   isDubEnabled,
@@ -75,16 +80,26 @@ export function PostEditor({
   const router = useRouter();
   const toast = useToast();
 
-  const initialHtml = useMemo(() => resolveInitialEditorHtml(initialPost), [initialPost]);
   const allowedLocales = useMemo(() => resolveAllowedLocales(supportedLocales), [supportedLocales]);
+  const siteBaseUrl = useMemo(
+    () => (siteDomain ? buildSiteBaseUrl(siteDomain) : ""),
+    [siteDomain]
+  );
+  const initialHtml = useMemo(
+    () => resolveHtmlMediaUrls(resolveInitialEditorHtml(initialPost), siteBaseUrl),
+    [initialPost, siteBaseUrl]
+  );
   const availableLanguageOptions = useMemo(
     () => ALL_LANGUAGE_OPTIONS.filter((opt) => allowedLocales.includes(opt.value)),
     [allowedLocales]
   );
-  const initialDefaults = useMemo(
-    () => resolveInitialPostDefaults(initialPost, allowedLocales[0]),
-    [initialPost, allowedLocales]
-  );
+  const initialDefaults = useMemo(() => {
+    const defaults = resolveInitialPostDefaults(initialPost, allowedLocales[0]);
+    return {
+      ...defaults,
+      coverImage: resolveMediaUrl(defaults.coverImage, siteDomain),
+    };
+  }, [initialPost, allowedLocales, siteDomain]);
 
   const [title, setTitle] = useState(initialDefaults.title);
   const [slug, setSlug] = useState(initialDefaults.slug);
@@ -149,7 +164,11 @@ export function PostEditor({
     onTransaction: () => setEditorTick((tick) => tick + 1),
   });
 
-  const mediaTools = useEditorMediaAndEmbeds({ editor, onAssignCoverImage: setCoverImage });
+  const mediaTools = useEditorMediaAndEmbeds({
+    editor,
+    siteDomain,
+    onAssignCoverImage: setCoverImage,
+  });
 
   const aiActions = usePostAiActions({
     siteId,
@@ -322,6 +341,7 @@ export function PostEditor({
 
             <PostCoverImageField
               coverImage={coverImage}
+              siteDomain={siteDomain}
               onChangeCoverImage={setCoverImage}
               coverFileInputRef={mediaTools.coverFileInputRef}
               isUploadingCover={mediaTools.isUploadingCover}
@@ -336,6 +356,7 @@ export function PostEditor({
         isOpen={mediaTools.mediaPickerOpen}
         onClose={() => mediaTools.setMediaPickerOpen(false)}
         onSelect={mediaTools.handleMediaSelect}
+        siteDomain={siteDomain}
         title={mediaTools.mediaTarget === "cover" ? t("selectCoverModalTitle") : t("insertImageModalTitle")}
       />
 

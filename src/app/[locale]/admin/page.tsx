@@ -7,6 +7,7 @@ import { StatusBadge } from "@/components/admin/StatusBadge";
 import { Button } from "@/components/ui/Button";
 import { getStorageStatus } from "@/lib/storage";
 import { getLocalizedText } from "@/lib/utils/localization";
+import { resolveMediaUrl } from "@/lib/utils/media";
 import {
   FileText, CheckCircle2, Clock, Eye, Plus,
   FolderTree, TrendingUp, ArrowRight,
@@ -133,7 +134,11 @@ export default async function AdminDashboardPage({
                 <div className="flex items-center gap-3 min-w-0 flex-1">
                   {post.coverImage ? (
                     <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-lg border border-border overflow-hidden shrink-0 bg-surface-hover/30">
-                      <img src={post.coverImage} alt={post.title} className="w-full h-full object-cover" />
+                      <img
+                        src={resolveMediaUrl(post.coverImage, site?.domain)}
+                        alt={post.title}
+                        className="w-full h-full object-cover"
+                      />
                     </div>
                   ) : (
                     <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-lg border border-border bg-surface-hover/40 flex items-center justify-center text-text-muted shrink-0">

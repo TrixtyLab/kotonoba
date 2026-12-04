@@ -4,11 +4,13 @@ import React from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { resolveMediaUrl } from "@/lib/utils/media";
 import { Image as ImageIcon, Loader2, Upload, X } from "lucide-react";
 
 /** Props for {@link PostCoverImageField}. */
 export interface PostCoverImageFieldProps {
   coverImage: string;
+  siteDomain?: string | null;
   onChangeCoverImage: (url: string) => void;
   coverFileInputRef: React.RefObject<HTMLInputElement | null>;
   isUploadingCover: boolean;
@@ -19,6 +21,7 @@ export interface PostCoverImageFieldProps {
 /** Inspector card for managing cover image uploads, media library picks, and URLs. */
 export function PostCoverImageField({
   coverImage,
+  siteDomain,
   onChangeCoverImage,
   coverFileInputRef,
   isUploadingCover,
@@ -26,6 +29,7 @@ export function PostCoverImageField({
   onOpenLibrary,
 }: PostCoverImageFieldProps) {
   const t = useTranslations("editor");
+  const coverPreviewUrl = resolveMediaUrl(coverImage, siteDomain);
 
   return (
     <div className="p-4 sm:p-5 rounded-xl bg-surface border border-border space-y-3 shadow-xs">
@@ -44,7 +48,7 @@ export function PostCoverImageField({
 
       {coverImage ? (
         <div className="relative rounded-xl overflow-hidden border border-border aspect-video w-full bg-surface-hover/30">
-          <img src={coverImage} alt={t("coverImage")} className="w-full h-full object-cover" />
+          <img src={coverPreviewUrl} alt={t("coverImage")} className="w-full h-full object-cover" />
         </div>
       ) : (
         <div className="rounded-xl border border-dashed border-border bg-surface-hover/20 aspect-video w-full flex items-center justify-center text-text-muted text-xs">

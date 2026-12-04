@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
+import { resolveMediaUrl } from "@/lib/utils/media";
 import type { MediaFileItem } from "@/components/admin/MediaManagerClient";
 
 /** Props for {@link MediaDialogs}. */
@@ -122,7 +123,7 @@ export function MediaDialogs({
 
       {previewFile &&
         (() => {
-          const modalUrl = previewDisplayUrl || previewFile.url;
+          const modalUrl = previewDisplayUrl || resolveMediaUrl(previewFile.url, siteDomain);
           return (
             <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80  animate-fade-in">
               <div className="w-full max-w-xl bg-surface border border-border rounded-xl p-5 shadow-xl space-y-3 animate-slide-up">
@@ -141,7 +142,7 @@ export function MediaDialogs({
 
                 <div className="max-h-[50vh] overflow-hidden rounded-lg bg-black/40 flex items-center justify-center p-2">
                   <img
-                    src={`//${siteDomain}${previewFile.url}`}
+                    src={modalUrl}
                     alt={previewFile.filename}
                     className="max-h-[45vh] object-contain rounded"
                   />

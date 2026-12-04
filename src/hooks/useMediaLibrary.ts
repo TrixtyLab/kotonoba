@@ -3,8 +3,7 @@
 import { useState, useEffect, useCallback, type RefObject } from "react";
 import { useTranslations } from "next-intl";
 import { useToast } from "@/components/ui/Toast";
-import { formatBytes, resolveAbsoluteUrl } from "@/lib/utils/media";
-import { buildSiteBaseUrl } from "@/lib/utils/site-url";
+import { formatBytes, resolveMediaUrl } from "@/lib/utils/media";
 import type { MediaFileItem, MediaFolderItem } from "@/components/admin/MediaManagerClient";
 import type { MediaStorageSummary } from "@/components/admin/MediaToolbar";
 
@@ -222,13 +221,11 @@ export function useMediaLibrary({ siteDomain, storageInfo, fileInputRef }: UseMe
   }
 
   function getFullMediaUrl(rawUrl: string): string {
-    const baseUrl = siteDomain
-      ? buildSiteBaseUrl(siteDomain)
-      : typeof window !== "undefined"
-      ? window.location.origin
-      : "";
-    if (!baseUrl) return rawUrl;
-    return resolveAbsoluteUrl(rawUrl, baseUrl) || rawUrl;
+    return resolveMediaUrl(
+      rawUrl,
+      siteDomain,
+      typeof window !== "undefined" ? window.location.origin : undefined
+    );
   }
 
   function copyToClipboard(url: string) {
