@@ -12,6 +12,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { resolveMediaUrl } from "@/lib/utils/media";
 import type {
   MediaFileItem,
   MediaFolderItem,
@@ -140,7 +141,7 @@ export function MediaLibraryGrid({
               >
                 <div className="relative aspect-square bg-surface-hover/40 overflow-hidden flex items-center justify-center">
                   <img
-                    src={`//${siteDomain}${file.url}`}
+                    src={resolveMediaUrl(file.url, siteDomain)}
                     alt={file.filename}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
                     loading="lazy"

@@ -1,3 +1,5 @@
+import { buildSiteBaseUrl } from "@/lib/utils/site-url";
+
 /**
  * Sanitizes and normalizes media asset URLs, stripping transient query parameters
  * from local storage proxies (/api/uploads/...) and extracting persistent local proxy paths
@@ -56,6 +58,52 @@ export function resolveAbsoluteUrl(urlOrPath: string | null | undefined, baseUrl
   const cleanBase = baseUrl.replace(/\/$/, "");
   const formattedPath = cleanPath.startsWith("/") ? cleanPath : `/${cleanPath}`;
   return `${cleanBase}${formattedPath}`;
+}
+
+/**
+ * Resolves a media asset URL against the blog site's configured domain.
+ *
+ * @param {string | null | undefined} url - Raw media URL or relative asset path.
+ * @param {string | null | undefined} siteDomain - Blog domain configured for the active site.
+ * @param {string} [fallbackBaseUrl] - Base URL used when the site domain is unavailable.
+ * @returns {string} Fully qualified media URL, or the original value when no base is available.
+ */
+export function resolveMediaUrl(
+  url?: string | null,
+  siteDomain?: string | null,
+  fallbackBaseUrl?: string
+): string {
+  if (!url) return "";
+  const trimmedDomain = siteDomain?.trim();
+  const baseUrl = trimmedDomain ? buildSiteBaseUrl(trimmedDomain) : fallbackBaseUrl || "";
+  if (!baseUrl) return url;
+  return resolveAbsoluteUrl(url, baseUrl) || url;
+}
+
+/**
+ * Rewrites local and legacy media image sources inside HTML to absolute site URLs.
+ *
+ * @param {string} content - HTML content containing media references.
+ * @param {string} baseUrl - Canonical site base URL (e.g. `https://blog.example.com`).
+ * @returns {string} HTML content with absolute media `src` attributes.
+ */
+export function resolveHtmlMediaUrls(content: string, baseUrl: string): string {
+  if (!content || !baseUrl) return content;
+  const normalized = normalizeHtmlMediaUrls(content);
+  const cleanBase = baseUrl.replace(/\/$/, "");
+  return normalized.replace(
+    /(\ssrc=["'])([^"']+)(["'])/gi,
+    (match, prefix: string, value: string, suffix: string) => {
+      const trimmed = value.trim();
+      const isMediaSource =
+        trimmed.startsWith("/api/uploads/") ||
+        trimmed.startsWith("/uploads/") ||
+        /^https?:\/\//i.test(trimmed);
+      if (!isMediaSource) return match;
+      const resolved = resolveAbsoluteUrl(trimmed, cleanBase);
+      return resolved ? `${prefix}${resolved}${suffix}` : match;
+    }
+  );
 }
 
 /**

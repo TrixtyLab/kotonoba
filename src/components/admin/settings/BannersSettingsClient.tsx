@@ -18,6 +18,8 @@ import { generateId } from "@/lib/utils/slug";
 export interface BannersSettingsClientProps {
   /** Target site database identifier. */
   siteId: string;
+  /** Domain configured for the target blog site. */
+  siteDomain: string;
   /** Initial banner settings loaded from database. */
   initialBanners: SiteBannersConfig;
 }
@@ -73,6 +75,7 @@ function resolveCampaignStatus(scheduleEnabled: boolean, startDate: string, endD
 
 export function BannersSettingsClient({
   siteId,
+  siteDomain,
   initialBanners,
 }: BannersSettingsClientProps) {
   const t = useTranslations("settings");
@@ -289,6 +292,7 @@ export function BannersSettingsClient({
       maxWidthClass="max-w-4xl"
     >
       <HeaderBannerSection
+        siteDomain={siteDomain}
         defaultImage={defaultImage}
         onChangeDefaultImage={setDefaultImage}
         defaultLink={defaultLink}
@@ -317,6 +321,7 @@ export function BannersSettingsClient({
       />
 
       <SidebarBannersSection
+        siteDomain={siteDomain}
         banners={sidebarBanners}
         onAdd={addSidebarBanner}
         onRemove={removeSidebarBanner}
@@ -332,6 +337,7 @@ export function BannersSettingsClient({
           setMediaPickerTarget(null);
         }}
         onSelect={handleMediaSelect}
+        siteDomain={siteDomain}
       />
     </SettingsForm>
   );

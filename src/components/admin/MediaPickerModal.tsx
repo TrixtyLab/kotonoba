@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef, useCallback } from "react";
 import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
 import { MediaPickerGrid } from "@/components/admin/MediaPickerGrid";
+import { resolveMediaUrl } from "@/lib/utils/media";
 import { useTranslations } from "next-intl";
 import {
   X, Upload, Image as ImageIcon,
@@ -33,12 +34,19 @@ export interface MediaPickerModalProps {
   onClose: () => void;
   onSelect: (url: string, filename?: string) => void;
   title?: string;
+  siteDomain?: string | null;
 }
 
 /**
  * Modal dialog enabling authors to browse storage folders, upload new images, and select asset URLs.
  */
-export function MediaPickerModal({ isOpen, onClose, onSelect, title }: MediaPickerModalProps) {
+export function MediaPickerModal({
+  isOpen,
+  onClose,
+  onSelect,
+  title,
+  siteDomain,
+}: MediaPickerModalProps) {
   const t = useTranslations("media");
   const tc = useTranslations("common");
   const toast = useToast();
@@ -59,6 +67,14 @@ export function MediaPickerModal({ isOpen, onClose, onSelect, title }: MediaPick
   const [newFolderName, setNewFolderName] = useState("");
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
+  const resolveMediaItem = useCallback(
+    (item: MediaItem): MediaItem => ({
+      ...item,
+      url: resolveMediaUrl(item.url, siteDomain),
+    }),
+    [siteDomain]
+  );
+
   const fetchMedia = useCallback(
     async (folder = currentFolder) => {
       setIsLoading(true);
@@ -67,7 +83,7 @@ export function MediaPickerModal({ isOpen, onClose, onSelect, title }: MediaPick
         const data = await res.json();
         if (data.success) {
           setFolders(data.folders || []);
-          setMediaList(data.files || []);
+          setMediaList(((data.files || []) as MediaItem[]).map(resolveMediaItem));
           setStorageInfo(data.storage);
         }
       } catch {
@@ -76,7 +92,7 @@ export function MediaPickerModal({ isOpen, onClose, onSelect, title }: MediaPick
         setIsLoading(false);
       }
     },
-    [currentFolder, t, toast]
+    [currentFolder, resolveMediaItem, t, toast]
   );
 
   useEffect(() => {
@@ -87,7 +103,7 @@ export function MediaPickerModal({ isOpen, onClose, onSelect, title }: MediaPick
       .then((data) => {
         if (!controller.signal.aborted && data.success) {
           setFolders(data.folders || []);
-          setMediaList(data.files || []);
+          setMediaList(((data.files || []) as MediaItem[]).map(resolveMediaItem));
           setStorageInfo(data.storage);
         }
       })
@@ -100,7 +116,7 @@ export function MediaPickerModal({ isOpen, onClose, onSelect, title }: MediaPick
     return () => {
       controller.abort();
     };
-  }, [isOpen, currentFolder, t, toast]);
+  }, [isOpen, currentFolder, resolveMediaItem, t, toast]);
 
   async function handleFileUpload(files: FileList | null) {
     if (!files || files.length === 0) return;
@@ -114,7 +130,7 @@ export function MediaPickerModal({ isOpen, onClose, onSelect, title }: MediaPick
       const data = await res.json();
       if (data.success && data.url) {
         toast.success(t("uploadSuccess", { count: 1 }));
-        setSelectedUrl(data.url);
+        setSelectedUrl(resolveMediaUrl(data.url, siteDomain));
         await fetchMedia(currentFolder);
       } else {
         toast.error(data.error || t("uploadError"));

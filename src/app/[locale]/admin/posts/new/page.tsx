@@ -32,6 +32,7 @@ export default async function NewPostPage() {
   return (
     <PostEditor
       siteId={site.id}
+      siteDomain={site.domain}
       supportedLocales={supportedLocales}
       isDubEnabled={isDubConfigured()}
       canPin={user?.role !== ROLES.AUTHOR}

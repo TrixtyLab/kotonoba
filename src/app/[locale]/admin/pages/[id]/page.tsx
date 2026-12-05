@@ -33,6 +33,7 @@ export default async function EditPagePage({
   return (
     <PostEditor
       siteId={site.id}
+      siteDomain={site.domain}
       mode="page"
       supportedLocales={supportedLocales}
       isDubEnabled={false}

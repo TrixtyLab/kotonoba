@@ -7,6 +7,7 @@ import { setActiveSiteAction, createSite, updateSite, deleteSite } from "@/actio
 import { useToast } from "@/components/ui/Toast";
 import { useLocale, useTranslations } from "next-intl";
 import { getLocalizedText } from "@/lib/utils/localization";
+import { resolveMediaUrl } from "@/lib/utils/media";
 import { SiteManageModal } from "@/components/admin/SiteManageModal";
 
 /**
@@ -217,7 +218,8 @@ export function SiteSwitcher({
   }
 
   const currentDisplayName = getLocalizedText(currentSite.name, locale);
-  const currentIconUrl = currentSite.faviconUrl || currentSite.logoUrl || "/icon.svg";
+  const currentIconUrl =
+    resolveMediaUrl(currentSite.faviconUrl || currentSite.logoUrl, currentSite.domain) || "/icon.svg";
 
   return (
     <>
@@ -275,7 +277,7 @@ export function SiteSwitcher({
               <div className="space-y-0.5 my-1 max-h-48 overflow-y-auto">
                 {sites.map((s) => {
                   const sName = getLocalizedText(s.name, locale);
-                  const sIcon = s.faviconUrl || s.logoUrl || "/icon.svg";
+                  const sIcon = resolveMediaUrl(s.faviconUrl || s.logoUrl, s.domain) || "/icon.svg";
                   return (
                   <button
                     key={s.id}

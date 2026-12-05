@@ -5,9 +5,11 @@ import type { Editor } from "@tiptap/react";
 import { useTranslations } from "next-intl";
 import { useToast } from "@/components/ui/Toast";
 import { parseEmbedUrl, extractItchId, extractSteamId } from "@/lib/utils/embeds";
+import { resolveMediaUrl } from "@/lib/utils/media";
 
 interface UseEditorMediaAndEmbedsOptions {
   editor: Editor | null;
+  siteDomain?: string | null;
   onAssignCoverImage: (url: string) => void;
 }
 
@@ -17,6 +19,7 @@ interface UseEditorMediaAndEmbedsOptions {
  */
 export function useEditorMediaAndEmbeds({
   editor,
+  siteDomain,
   onAssignCoverImage,
 }: UseEditorMediaAndEmbedsOptions) {
   const t = useTranslations("editor");
@@ -97,11 +100,12 @@ export function useEditorMediaAndEmbeds({
   }
 
   function handleMediaSelect(url: string) {
+    const resolvedUrl = resolveMediaUrl(url, siteDomain) || url;
     if (mediaTarget === "cover") {
-      onAssignCoverImage(url);
+      onAssignCoverImage(resolvedUrl);
       toast.success(t("coverAssigned"));
     } else {
-      editor?.chain().focus().setImage({ src: url }).run();
+      editor?.chain().focus().setImage({ src: resolvedUrl }).run();
       toast.success(t("imageInserted"));
     }
   }
@@ -114,7 +118,7 @@ export function useEditorMediaAndEmbeds({
     const res = await fetch("/api/upload", { method: "POST", body: formData });
     const data = await res.json();
     if (data.success && data.url) {
-      return data.url as string;
+      return resolveMediaUrl(data.url as string, siteDomain);
     }
     throw new Error(data.error || "");
   }

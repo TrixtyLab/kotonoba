@@ -22,6 +22,7 @@ export default async function NewPagePage() {
   return (
     <PostEditor
       siteId={site.id}
+      siteDomain={site.domain}
       mode="page"
       supportedLocales={supportedLocales}
       isDubEnabled={false}
