@@ -19,7 +19,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Run ZAP baseline scan against staging target
         uses: zaproxy/action-baseline@v0.14.0
