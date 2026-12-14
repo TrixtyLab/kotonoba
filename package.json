@@ -23,7 +23,7 @@
   },
   "dependencies": {
     "@atproto/api": "0.33.1",
-    "@aws-sdk/client-s3": "3.1185.0",
+    "@aws-sdk/client-s3": "3.1189.0",
     "@swc/helpers": "0.5.24",
     "@tiptap/core": "3.35.1",
     "@tiptap/extension-image": "3.35.1",
